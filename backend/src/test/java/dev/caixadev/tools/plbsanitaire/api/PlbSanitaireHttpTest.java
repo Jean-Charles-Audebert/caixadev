@@ -141,6 +141,11 @@ class PlbSanitaireHttpTest {
                 """, 400);
         assertThat(unknown.get("message").asText()).contains("designation inconnue").contains("16x1.5");
 
+        JsonNode both = post("/flows/probable", """
+                {"appliances": [{"type": "SHOWER", "count": 4}], "imposedCoefficient": 0.5, "coefficientFactor": 1.25}
+                """, 400);
+        assertThat(both.get("message").asText()).contains("s'excluent");
+
         JsonNode tooSmall = post("/sections/sizing", """
                 {"flowLs": 10, "material": "PEX", "criteria": {"maxVelocityMs": 1}}
                 """, 400);

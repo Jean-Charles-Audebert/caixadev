@@ -94,12 +94,12 @@ public final class Network {
     /**
      * @param nodes                troncons
      * @param water                eau transportee
-     * @param imposedCoefficient   coefficient de simultaneite impose, ou {@code null} (formule du DTU)
+     * @param simultaneity         regle du coefficient de simultaneite, ou {@code null} (formule du DTU)
      * @param sizing               criteres, obligatoires si un troncon n'a pas de tube
      * @param series               serie de tubes pour le dimensionnement
      * @param originPressurePa     pression disponible a l'origine, Pa, ou {@code null}
      */
-    public record Input(List<Node> nodes, Water water, Double imposedCoefficient, Sizing.Criteria sizing,
+    public record Input(List<Node> nodes, Water water, Simultaneity.Rule simultaneity, Sizing.Criteria sizing,
                         List<PipeSize> series, Double originPressurePa) {
     }
 
@@ -179,7 +179,7 @@ public final class Network {
         Map<String, NodeResult> results = new LinkedHashMap<>();
         for (String id : order) {
             Node n = byId.get(id);
-            Simultaneity.Result flow = Simultaneity.of(count.get(id), baseSum.get(id), input.imposedCoefficient());
+            Simultaneity.Result flow = Simultaneity.of(count.get(id), baseSum.get(id), input.simultaneity());
             PipeSize pipe = n.pipe();
             Sizing.Result sized = null;
             if (pipe == null) {

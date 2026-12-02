@@ -41,7 +41,8 @@ public class PlbSanitaireController {
 
     @PostMapping("/flows/probable")
     @Operation(summary = "Debit probable",
-            description = "NF DTU 60.11 : Qp = y . somme des debits de base, y = 0,8 / racine(x - 1), ou y impose.")
+            description = "NF DTU 60.11 : Qp = y . somme des debits de base, y = 0,8 / racine(x - 1), "
+                    + "ou y impose, ou facteur x formule du DTU (plafonne a 1).")
     public ProbableFlowResponse probableFlow(@Valid @RequestBody ProbableFlowRequest req) {
         return service.probableFlow(req);
     }

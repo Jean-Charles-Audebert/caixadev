@@ -123,9 +123,13 @@ final class PlbSanitaireMapper {
         return dto == null ? null : new Sizing.Criteria(dto.maxVelocityMs(), dto.maxPressureDropPaPerM());
     }
 
+    static Simultaneity.Rule rule(Double imposedCoefficient, Double coefficientFactor) {
+        return new Simultaneity.Rule(imposedCoefficient, coefficientFactor);
+    }
+
     static ProbableFlowResponse flow(Simultaneity.Result r) {
         return new ProbableFlowResponse(r.applianceCount(), round(Units.m3sToLs(r.baseFlowSumM3s()), 4),
-                round(r.coefficient(), 4), r.imposed(), round(Units.m3sToLs(r.probableFlowM3s()), 4),
+                round(r.coefficient(), 4), r.imposed(), r.factor(), round(Units.m3sToLs(r.probableFlowM3s()), 4),
                 Simultaneity.SOURCE);
     }
 

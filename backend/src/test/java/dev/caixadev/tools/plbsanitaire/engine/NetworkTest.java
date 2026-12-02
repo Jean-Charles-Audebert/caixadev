@@ -81,9 +81,22 @@ class NetworkTest {
 
     @Test
     void imposedCoefficientIsUsedOnEverySectionServingSeveralAppliances() {
-        Network.Result r = Network.calculate(new Network.Input(dwelling(PipeSize.of(22, 1)), Water.COLD, 0.6,
+        Network.Result r = Network.calculate(new Network.Input(dwelling(PipeSize.of(22, 1)), Water.COLD, Simultaneity.Rule.imposed(0.6),
                 new Sizing.Criteria(1.5, null), PipeMaterial.COPPER.sizes(), null));
         assertThat(r.sections()).allSatisfy(n -> assertThat(n.flow().coefficient()).isEqualTo(0.6));
+    }
+
+    @Test
+    void hotelFactorRaisesProbableFlowsSectionBySection() {
+        Network.Result r = Network.calculate(new Network.Input(dwelling(PipeSize.of(22, 1)), Water.COLD,
+                Simultaneity.Rule.factor(1.25), new Sizing.Criteria(1.5, null), PipeMaterial.COPPER.sizes(), null));
+        Network.NodeResult col = r.sections().get(0);
+        // x = 5 : y = 1 / racine(4) = 0,5 ; 0,82 x 0,5 = 0,41 l/s.
+        assertThat(col.flow().coefficient()).isCloseTo(0.5, within(1e-12));
+        assertThat(Units.m3sToLs(col.flow().probableFlowM3s())).isCloseTo(0.41, within(1e-12));
+        Network.NodeResult cuis = r.sections().stream().filter(n -> n.id().equals("CUIS")).findFirst().orElseThrow();
+        // x = 2 : y = 1.
+        assertThat(cuis.flow().coefficient()).isCloseTo(1.0, within(1e-12));
     }
 
     @Test

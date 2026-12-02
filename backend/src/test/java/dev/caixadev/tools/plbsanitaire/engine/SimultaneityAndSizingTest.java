@@ -38,17 +38,42 @@ class SimultaneityAndSizingTest {
     @Test
     void imposedCoefficientAppliesFromTwoAppliances() {
         Simultaneity.Result many = Simultaneity.probableFlow(
-                List.of(ApplianceGroup.custom("Robinet labo", Units.lsToM3s(0.1), 4)), 0.5);
+                List.of(ApplianceGroup.custom("Robinet labo", Units.lsToM3s(0.1), 4)), Simultaneity.Rule.imposed(0.5));
         assertThat(many.coefficient()).isEqualTo(0.5);
         assertThat(many.imposed()).isTrue();
         assertThat(Units.m3sToLs(many.probableFlowM3s())).isCloseTo(0.2, within(1e-12));
 
-        Simultaneity.Result one = Simultaneity.probableFlow(List.of(ApplianceGroup.of(Appliance.BATHTUB, 1)), 0.5);
+        Simultaneity.Result one = Simultaneity.probableFlow(List.of(ApplianceGroup.of(Appliance.BATHTUB, 1)), Simultaneity.Rule.imposed(0.5));
         assertThat(one.coefficient()).isEqualTo(1.0);
         assertThat(one.imposed()).isFalse();
 
-        assertThatThrownBy(() -> Simultaneity.probableFlow(List.of(ApplianceGroup.of(Appliance.SHOWER, 2)), 1.5))
+        assertThatThrownBy(() -> Simultaneity.probableFlow(List.of(ApplianceGroup.of(Appliance.SHOWER, 2)), Simultaneity.Rule.imposed(1.5)))
                 .hasMessageContaining("coefficient");
+    }
+
+    @Test
+    void factorScalesTheDtuFormulaSectionBySectionCappedAtOne() {
+        // Hotel : 1,25 x 0,8 / racine(x - 1) = 1 / racine(x - 1).
+        Simultaneity.Rule hotel = Simultaneity.Rule.factor(1.25);
+        for (int x : new int[]{3, 5, 8, 16}) {
+            Simultaneity.Result r = Simultaneity.of(x, Units.lsToM3s(0.2 * x), hotel);
+            assertThat(r.coefficient()).as("x=%d", x).isCloseTo(1 / Math.sqrt(x - 1.0), within(1e-12));
+            assertThat(r.factor()).isEqualTo(1.25);
+            assertThat(r.imposed()).isFalse();
+        }
+        // x = 2 : 1,25 x 0,8 = 1 ; x = 1 : 1 (plafond).
+        assertThat(Simultaneity.of(2, 4e-4, hotel).coefficient()).isCloseTo(1.0, within(1e-12));
+        assertThat(Simultaneity.of(1, 2e-4, Simultaneity.Rule.factor(2.0)).coefficient()).isEqualTo(1.0);
+        assertThat(Simultaneity.of(16, 3.2e-3, hotel).probableFlowM3s()).isCloseTo(3.2e-3 / Math.sqrt(15), within(1e-15));
+        // Sans regle : DTU, facteur 1.
+        assertThat(Simultaneity.of(16, 3.2e-3, null).factor()).isEqualTo(1.0);
+    }
+
+    @Test
+    void ruleParametersAreExclusiveAndBounded() {
+        assertThatThrownBy(() -> new Simultaneity.Rule(0.5, 1.25)).hasMessageContaining("s'excluent");
+        assertThatThrownBy(() -> Simultaneity.Rule.factor(0)).hasMessageContaining("facteur");
+        assertThatThrownBy(() -> Simultaneity.Rule.factor(11)).hasMessageContaining("facteur");
     }
 
     @Test

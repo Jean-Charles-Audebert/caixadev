@@ -104,6 +104,16 @@ class PlbSanitaireMcpHttpTest {
         // 10 x 0,20 = 2 l/s ; y = 0,8 / 3.
         assertThat(ok.get("structuredContent").get("probableFlowLs").asDouble()).isCloseTo(0.5333, within(1e-4));
 
+        JsonNode hotel = rpc(rawKey, """
+                {"jsonrpc": "2.0", "id": 6, "method": "tools/call",
+                 "params": {"name": "plb_sanitaire_probable_flow",
+                            "arguments": {"appliances": [{"type": "SHOWER", "count": 16}], "coefficientFactor": 1.25}}}
+                """).get("result");
+        assertThat(hotel.get("isError").asBoolean()).isFalse();
+        // 16 x 0,20 = 3,2 l/s ; y = 1 / racine(15).
+        assertThat(hotel.get("structuredContent").get("coefficient").asDouble()).isCloseTo(0.2582, within(1e-4));
+        assertThat(hotel.get("structuredContent").get("coefficientFactor").asDouble()).isEqualTo(1.25);
+
         JsonNode invalid = rpc(rawKey, """
                 {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
                  "params": {"name": "plb_sanitaire_pipe_sizing",

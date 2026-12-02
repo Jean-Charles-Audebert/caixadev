@@ -80,12 +80,17 @@ public final class PlbSanitaireDtos {
     // ─── Debit probable ──────────────────────────────────────────────────────
 
     @Schema(description = "Debit probable d'un ensemble d'appareils (NF DTU 60.11 : Qp = y . somme qb, "
-            + "y = 0,8 / racine(x - 1)).")
+            + "y = 0,8 / racine(x - 1)), ou y impose, ou facteur x formule du DTU.")
     public record ProbableFlowRequest(
             @NotEmpty @Size(max = 200) List<@Valid @NotNull ApplianceDto> appliances,
             @DecimalMin(value = "0", inclusive = false) @DecimalMax("1")
-            @Schema(description = "Coefficient de simultaneite impose (sinon formule du DTU)")
-            Double imposedCoefficient) {
+            @Schema(description = "Coefficient de simultaneite impose, unique (exclusif de coefficientFactor)")
+            Double imposedCoefficient,
+            @DecimalMin(value = "0", inclusive = false) @DecimalMax("10")
+            @Schema(description = "Facteur applique a la formule du DTU troncon par troncon, y plafonne a 1 "
+                    + "(ex. hotel : 1.25, soit y = 1 / racine(x - 1)) ; exclusif de imposedCoefficient",
+                    example = "1.25")
+            Double coefficientFactor) {
     }
 
     public record ProbableFlowResponse(
@@ -93,6 +98,7 @@ public final class PlbSanitaireDtos {
             double baseFlowSumLs,
             double coefficient,
             boolean coefficientImposed,
+            double coefficientFactor,
             double probableFlowLs,
             String source) {
     }
@@ -175,8 +181,13 @@ public final class PlbSanitaireDtos {
             @NotEmpty @Size(max = 500) List<@Valid @NotNull NetworkSectionDto> sections,
             @Schema(description = TEMPERATURE) Double temperatureC,
             @DecimalMin(value = "0", inclusive = false) @DecimalMax("1")
-            @Schema(description = "Coefficient de simultaneite impose (sinon formule du DTU)")
+            @Schema(description = "Coefficient de simultaneite impose, unique (exclusif de coefficientFactor)")
             Double imposedCoefficient,
+            @DecimalMin(value = "0", inclusive = false) @DecimalMax("10")
+            @Schema(description = "Facteur applique a la formule du DTU troncon par troncon, y plafonne a 1 "
+                    + "(ex. hotel : 1.25, soit y = 1 / racine(x - 1)) ; exclusif de imposedCoefficient",
+                    example = "1.25")
+            Double coefficientFactor,
             PipeMaterial material,
             @PositiveOrZero @Schema(description = "Rugosite absolue, mm (sinon celle du materiau)") Double roughnessMm,
             @Valid SizingCriteriaDto sizing,

@@ -40,7 +40,9 @@ public class PlbSanitaireMcpServer {
             chaque nom de champ : debits en l/s (flowLs, baseFlowLs), longueurs en m, diametres en mm, pertes de \
             charge en Pa et Pa/m, pressions d'origine et residuelles en bar, temperatures en degC (defaut 10 degC ; \
             saisir la temperature de distribution pour l'ECS). Debit probable selon NF DTU 60.11 \
-            (y = 0,8 / racine(x - 1), ou coefficient impose). Aucune vitesse maximale par defaut : la fournir pour \
+            (y = 0,8 / racine(x - 1)), ou coefficient impose (imposedCoefficient), ou facteur applique a la formule \
+            troncon par troncon (coefficientFactor, ex. hotel 1.25 soit y = 1 / racine(x - 1), plafonne a 1). \
+            Aucune vitesse maximale par defaut : la fournir pour \
             dimensionner. Appeler plb_sanitaire_catalog pour les appareils, materiaux et series de tubes. Les valeurs \
             tabulees sont a relire par le porteur (champ reviewStatus du catalogue) : le signaler dans tout resultat \
             remis a un tiers.""";
@@ -80,7 +82,8 @@ public class PlbSanitaireMcpServer {
                 .tools(
                         tools.readOnly("plb_sanitaire_probable_flow", "Debit probable",
                                 "Debit probable d'un ensemble d'appareils sanitaires (NF DTU 60.11) : somme des debits "
-                                        + "de base, coefficient de simultaneite y = 0,8 / racine(x - 1) ou impose.",
+                                        + "de base, coefficient de simultaneite y = 0,8 / racine(x - 1), impose, ou majore par un "
+                                        + "facteur (hotel : 1.25).",
                                 ProbableFlowRequest.class, service::probableFlow),
                         tools.readOnly("plb_sanitaire_section_pressure_drop", "Perte de charge d'un troncon",
                                 "Perte de charge d'un troncon d'eau a debit constant : vitesse, Reynolds, coefficient "

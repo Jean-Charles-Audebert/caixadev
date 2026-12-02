@@ -33,7 +33,7 @@ public class PlbSanitaireService {
 
     public ProbableFlowResponse probableFlow(ProbableFlowRequest req) {
         return PlbSanitaireMapper.flow(Simultaneity.probableFlow(PlbSanitaireMapper.appliances(req.appliances()),
-                req.imposedCoefficient()));
+                PlbSanitaireMapper.rule(req.imposedCoefficient(), req.coefficientFactor())));
     }
 
     public SectionResponse sectionPressureDrop(SectionRequest req) {
@@ -80,7 +80,8 @@ public class PlbSanitaireService {
             throw new IllegalArgumentException("des troncons sont a dimensionner : saisir material (serie de tubes)");
         }
         Network.Result r = Network.calculate(new Network.Input(nodes, PlbSanitaireMapper.water(req.temperatureC()),
-                req.imposedCoefficient(), PlbSanitaireMapper.criteria(req.sizing()),
+                PlbSanitaireMapper.rule(req.imposedCoefficient(), req.coefficientFactor()),
+                PlbSanitaireMapper.criteria(req.sizing()),
                 req.material() == null ? null : req.material().sizes(),
                 req.originPressureBar() == null ? null : Units.barToPa(req.originPressureBar())));
 
