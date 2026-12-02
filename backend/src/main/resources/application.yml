@@ -40,14 +40,14 @@ management:
         readiness:
           include: readinessState,db
 
-# Contrat OpenAPI des outils (cvc-gaines) : uniquement leurs routes, publie
-# sous le prefixe de l'outil donc protege par la cle d'API. Aucune interface
-# Swagger UI n'est embarquee.
+# Contrats OpenAPI des outils : un groupe par outil (ToolsOpenApiConfig).
+# Les documents internes de springdoc (/tools-openapi/<outil>) sont refuses par
+# la securite ; chaque outil sert le sien sous son prefixe
+# (/<outil>/v1/openapi.json), donc derriere sa propre portee de cle d'API.
+# Aucune interface Swagger UI n'est embarquee.
 springdoc:
   api-docs:
-    path: /cvc-gaines/v1/openapi.json
-  paths-to-match: /cvc-gaines/v1/**
-  packages-to-scan: dev.caixadev.tools.cvcgaines.api
+    path: /tools-openapi
 
 jwt:
   # Aucune valeur par défaut : le secret doit venir de l'environnement.
