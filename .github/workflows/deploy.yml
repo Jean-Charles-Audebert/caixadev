@@ -129,6 +129,30 @@ jobs:
           cache-from: type=gha,scope=site
           cache-to: type=gha,mode=max,scope=site
 
+      - name: Build & push Tutti (demo publique)
+        uses: docker/build-push-action@v7
+        with:
+          context: tutti
+          file: tutti/api/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image_prefix.outputs.value }}/tutti-api:latest
+            ${{ steps.image_prefix.outputs.value }}/tutti-api:${{ github.sha }}
+          cache-from: type=gha,scope=tutti-api
+          cache-to: type=gha,mode=max,scope=tutti-api
+
+      - name: Build & push Tutti web
+        uses: docker/build-push-action@v7
+        with:
+          context: tutti
+          file: tutti/web/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image_prefix.outputs.value }}/tutti-web:latest
+            ${{ steps.image_prefix.outputs.value }}/tutti-web:${{ github.sha }}
+          cache-from: type=gha,scope=tutti-web
+          cache-to: type=gha,mode=max,scope=tutti-web
+
   # Le deploiement lui-meme est partage avec le rollback (T18) : meme script,
   # memes garde-fous. Voir deploy-vps.yml.
   deploy:

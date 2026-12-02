@@ -213,8 +213,82 @@ services:
       - caixanet
     logging: *default-logging
 
+  # ------------------------------------------------------------------ Tutti : démo publique
+  # Espace membres pour ensembles musicaux (dossier tutti/), sur son propre sous-domaine
+  # (produit autonome : ADR-0009 règle 5). Données FICTIVES remises à zéro chaque nuit ;
+  # base et API sur un réseau interne, sans accès à la plateforme ni à Internet.
+  tutti-db:
+    image: postgres:16-alpine
+    container_name: caixadev_tutti_db
+    restart: always
+    environment:
+      POSTGRES_DB: tutti
+      POSTGRES_USER: tutti
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - tutti_db_data:/var/lib/postgresql/data
+    networks:
+      - tutti
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutti -d tutti"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  tutti-api:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX is required}/tutti-api:${IMAGE_TAG:-latest}
+    container_name: caixadev_tutti_api
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 5100
+      TZ: Europe/Paris
+      ORG_PRESET: batucada-exemplo
+      DEMO_MODE: "true"
+      DEMO_PUBLIC: "true"
+      DEMO_RESET_HOUR: "4"
+      DB_HOST: tutti-db
+      DB_NAME: tutti
+      DB_USER: tutti
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_SCHEMA: members
+      FRONTEND_URL: https://tutti.${DOMAIN:-caixadev.dev}
+      # Cloudflare -> Traefik -> nginx (tutti-web) -> API
+      TRUST_PROXY: "2"
+      BEHIND_CLOUDFLARE: "true"
+    volumes:
+      - tutti_avatars:/app/data/avatars
+    depends_on:
+      tutti-db:
+        condition: service_healthy
+    networks:
+      - tutti
+    logging: *default-logging
+
+  tutti-web:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX is required}/tutti-web:${IMAGE_TAG:-latest}
+    container_name: caixadev_tutti_web
+    restart: always
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=caixadev_web
+      - traefik.http.routers.tutti.rule=Host(`tutti.${DOMAIN:-caixadev.dev}`)
+      - traefik.http.routers.tutti.entrypoints=websecure
+      - traefik.http.routers.tutti.service=tutti
+      - traefik.http.services.tutti.loadbalancer.server.port=80
+    depends_on:
+      tutti-api:
+        condition: service_healthy
+    networks:
+      - web
+      - tutti
+    logging: *default-logging
+
 volumes:
   postgres_data:
+  tutti_db_data:
+  tutti_avatars:
 
 networks:
   # Reseau expose a Traefik : uniquement les services routes publiquement.
@@ -222,3 +296,6 @@ networks:
     name: caixadev_web
   # Reseau interne applicatif : backend et base ne sont jamais vus par Traefik.
   caixanet:
+  # Démo Tutti : base et API isolées (pas d'accès sortant)
+  tutti:
+    internal: true
