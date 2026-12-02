@@ -1,0 +1,70 @@
+/**
+ * Configuration de l'organisation (marque blanche) et démo publique : identité servie au navigateur,
+ * accès aux profils sans code, envoi de photo désactivé.
+ */
+process.env.NODE_ENV = "test";
+process.env.DEMO_MODE = "true";
+process.env.DEMO_PUBLIC = "true";
+delete process.env.DEMO_CODE;
+delete process.env.JWT_ACCESS_SECRET;
+delete process.env.JWT_REFRESH_SECRET;
+if (process.env.TEST_DB_NAME) process.env.DB_NAME = process.env.TEST_DB_NAME;
+
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const request = require("supertest");
+const { config, validateConfig } = require("../src/config");
+const { pool } = require("../src/db/pool");
+const { seedDemo } = require("../src/demo/seed");
+const { createApp } = require("../src/app");
+
+let app;
+before(async () => {
+  validateConfig(); // secrets éphémères générés pour la démo publique
+  await seedDemo({ log: () => {} });
+  app = createApp();
+});
+after(async () => {
+  await pool.end();
+});
+
+test("démo publique : secrets générés, aucun code exigé", () => {
+  assert.equal(config.demo.public, true);
+  assert.ok(config.auth.accessSecret.length >= 8);
+  assert.notEqual(config.auth.accessSecret, config.auth.refreshSecret);
+});
+
+test("GET /api/config : identité et options publiques, sans secret", async () => {
+  const res = await request(app).get("/api/config");
+  assert.equal(res.status, 200);
+  const { organisation, demo } = res.body;
+  assert.equal(organisation.name, "Batucada Exemplo");
+  assert.ok(organisation.sections.some((s) => s.key === "tamborim"));
+  assert.equal(organisation.lights.enabled, true);
+  assert.ok(!organisation.lights.sections.includes("tamborim"));
+  assert.deepEqual(demo, { enabled: true, public: true });
+  assert.doesNotMatch(JSON.stringify(res.body), /secret|password|batala/i);
+});
+
+test("logo généré aux couleurs de l'organisation", async () => {
+  const res = await request(app).get("/api/brand/logo.svg");
+  assert.equal(res.status, 200);
+  assert.match(res.headers["content-type"], /image\/svg\+xml/);
+  assert.match(res.body.toString(), /#0f766e/);
+});
+
+test("connexion à un profil sans code ; envoi de photo refusé", async () => {
+  const agent = request.agent(app);
+  const login = await agent.post("/api/demo/login").send({ persona: "membre" });
+  assert.equal(login.status, 200);
+  const upload = await agent.put("/api/members/me/avatar").attach("avatar", Buffer.from("x"), "a.png");
+  assert.equal(upload.status, 403);
+});
+
+test("signalement « lumières » refusé sur un pupitre sans lumières", async () => {
+  const agent = request.agent(app);
+  await agent.post("/api/demo/login").send({ persona: "elu_instru" });
+  const { rows } = await pool.query("SELECT id FROM instruments WHERE pupitre = 'agogo' ORDER BY id LIMIT 1");
+  const res = await agent.post("/api/repairs").send({ instrumentId: rows[0].id, type: "lumieres" });
+  assert.equal(res.status, 400);
+});

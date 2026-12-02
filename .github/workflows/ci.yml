@@ -78,6 +78,55 @@ jobs:
       - name: Build
         run: npm run build
 
+  tutti:
+    name: Tutti — Lint, Build & Test
+    runs-on: ubuntu-26.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: tutti_test
+          POSTGRES_USER: tutti
+          POSTGRES_PASSWORD: tutti
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            tutti/api/package-lock.json
+            tutti/web/package-lock.json
+
+      - name: Web — install, lint, build
+        working-directory: tutti/web
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: API — install, test
+        working-directory: tutti/api
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: tutti
+          DB_PASSWORD: tutti
+          TEST_DB_NAME: tutti_test
+        run: |
+          npm ci
+          npm test
+
   docker:
     name: Docker — Build images (no push)
     runs-on: ubuntu-26.04
@@ -130,6 +179,11 @@ jobs:
 
       - name: Verify site image
         run: docker image inspect caixadev-site:ci > /dev/null
+
+      - name: Build Tutti images
+        run: |
+          docker build -f tutti/api/Dockerfile -t caixadev-tutti-api:ci tutti
+          docker build -f tutti/web/Dockerfile -t caixadev-tutti-web:ci tutti
 
       # Le Compose de production doit rester valide (YAML, interpolation,
       # variables obligatoires). Valeurs factices : rien n'est demarre.
