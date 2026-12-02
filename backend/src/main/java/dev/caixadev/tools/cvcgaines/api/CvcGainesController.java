@@ -1,16 +1,22 @@
 package dev.caixadev.tools.cvcgaines.api;
 
 import dev.caixadev.tools.cvcgaines.api.CvcGainesDtos.*;
+import dev.caixadev.tools.ToolsOpenApiConfig;
 import dev.caixadev.tools.cvcgaines.engine.Regulatory;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Locale;
 
 /**
  * API machine de l'outil {@code cvc-gaines} v1 (ADR-0010), exposee sur
@@ -28,9 +34,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class CvcGainesController {
 
     private final CvcGainesService service;
+    private final ToolsOpenApiConfig.Documents documents;
 
-    public CvcGainesController(CvcGainesService service) {
+    public CvcGainesController(CvcGainesService service, ToolsOpenApiConfig.Documents documents) {
         this.service = service;
+        this.documents = documents;
     }
 
     @PostMapping("/sections/pressure-drop")
@@ -73,5 +81,12 @@ public class CvcGainesController {
             + "categories de locaux de travail, air par defaut.")
     public CatalogResponse catalog() {
         return service.catalog();
+    }
+
+    /** Contrat OpenAPI de l'outil (groupe springdoc {@code cvc-gaines}, voir {@link ToolsOpenApiConfig}). */
+    @Hidden
+    @GetMapping(value = "/openapi.json", produces = MediaType.APPLICATION_JSON_VALUE)
+    public byte[] openApi(HttpServletRequest request, Locale locale) throws Exception {
+        return documents.json(request, ToolsOpenApiConfig.CVC_GAINES, locale);
     }
 }

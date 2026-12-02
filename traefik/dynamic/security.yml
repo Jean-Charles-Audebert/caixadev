@@ -54,10 +54,10 @@ http:
           Server: ""
 
     # --- CSP de la vitrine ------------------------------------------------
-    # Badges servis par img.shields.io ; aucun script ni style externe.
+    # Aucune ressource externe : scripts, styles et images servis par le site.
     csp-site:
       headers:
-        contentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://img.shields.io data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        contentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
     # --- CSP de l'application (SPA React + API same-origin) ---------------
     # Les attributs style de React passent par le CSSOM : pas de
@@ -66,7 +66,7 @@ http:
       headers:
         contentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
-    # --- CSP de l'API machine (cvc-gaines) --------------------------------
+    # --- CSP de l'API machine (cvc-gaines, plb-sanitaire) -----------------
     # Reponses JSON uniquement : rien ne doit etre charge ni encadre.
     csp-api:
       headers:

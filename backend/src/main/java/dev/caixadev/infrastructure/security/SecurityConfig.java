@@ -24,12 +24,15 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Deux chaînes de sécurité indépendantes :
  * <ol>
- *   <li>{@link #apiKeyFilterChain} — API machine ({@code /cvc-gaines/**}, exposée
- *       sur api.caixadev.dev) : clé API uniquement, sans cookie, sans CORS ;</li>
+ *   <li>{@link #apiKeyFilterChain} — API machine des outils ({@code /cvc-gaines/**},
+ *       {@code /plb-sanitaire/**}, exposées sur api.caixadev.dev et mcp.caixadev.dev) :
+ *       clé API uniquement, sans cookie, sans CORS ; chaque préfixe exige la
+ *       portée de son outil ;</li>
  *   <li>{@link #filterChain} — application à cookie ({@code access_token} JWT).</li>
  * </ol>
  * Chaque chaîne ne porte que son propre filtre d'authentification : une clé
@@ -42,7 +45,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    static final String API_KEY_PATHS = "/cvc-gaines/**";
+    /** Préfixe d'URL de chaque outil → portée de clé API exigée (ADR-0011, ADR-0013). */
+    static final Map<String, String> TOOL_SCOPES = Map.of(
+            "/cvc-gaines/**", ApiKeyScopes.CVC_GAINES,
+            "/plb-sanitaire/**", ApiKeyScopes.PLB_SANITAIRE);
+
+    /** Documents OpenAPI internes de springdoc, servis uniquement par chaque outil (ToolsOpenApiConfig). */
+    static final String INTERNAL_OPENAPI_PATHS = "/tools-openapi/**";
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
@@ -56,7 +65,7 @@ public class SecurityConfig {
     @Order(1)
     public SecurityFilterChain apiKeyFilterChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher(API_KEY_PATHS)
+                .securityMatcher(TOOL_SCOPES.keySet().toArray(String[]::new))
                 // Clients machine : pas de navigateur, donc ni CORS ni CSRF, ni session.
                 .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
@@ -67,9 +76,10 @@ public class SecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
                 )
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().hasAuthority("SCOPE_" + ApiKeyScopes.CVC_GAINES)
-                )
+                .authorizeHttpRequests(auth -> {
+                    TOOL_SCOPES.forEach((path, scope) -> auth.requestMatchers(path).hasAuthority("SCOPE_" + scope));
+                    auth.anyRequest().denyAll();
+                })
                 .addFilterBefore(new ApiKeyAuthenticationFilter(apiKeyUseCase),
                         UsernamePasswordAuthenticationFilter.class)
                 .build();
@@ -98,6 +108,7 @@ public class SecurityConfig {
                         // Healthcheck Docker (T12) : statut seul, sans detail.
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
                                 "/actuator/health/readiness").permitAll()
+                        .requestMatchers(INTERNAL_OPENAPI_PATHS).denyAll()
                         .requestMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -109,7 +120,7 @@ public class SecurityConfig {
      * {@link JwtAuthenticationFilter} est un {@code @Component} : sans cette
      * désactivation, Spring Boot l'enregistrerait aussi comme filtre de servlet
      * global, exécuté après les chaînes de sécurité sur toutes les URL. Sur
-     * {@code /cvc-gaines/**}, il remplacerait alors l'identité de la clé API par
+     * les routes des outils, il remplacerait alors l'identité de la clé API par
      * celle du cookie. Il ne doit tourner que dans la chaîne à cookie.
      */
     @Bean

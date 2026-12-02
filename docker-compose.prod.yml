@@ -171,6 +171,17 @@ services:
       - traefik.http.routers.cvc-gaines-mcp.middlewares=cvc-gaines-mcp-path,api-ratelimit@file,csp-api@file
       - traefik.http.routers.cvc-gaines-mcp.service=cvc-gaines
       - traefik.http.middlewares.cvc-gaines-mcp-path.replacepath.path=/cvc-gaines/mcp
+      # Outil plb-sanitaire (ADR-0013) : memes regles, meme service backend
+      # (le service Traefik « cvc-gaines » designe le backend, port 8080).
+      - traefik.http.routers.plb-sanitaire.rule=Host(`api.${DOMAIN:-caixadev.dev}`) && PathPrefix(`/plb-sanitaire/`)
+      - traefik.http.routers.plb-sanitaire.entrypoints=websecure
+      - traefik.http.routers.plb-sanitaire.middlewares=api-ratelimit@file,csp-api@file
+      - traefik.http.routers.plb-sanitaire.service=cvc-gaines
+      - traefik.http.routers.plb-sanitaire-mcp.rule=Host(`mcp.${DOMAIN:-caixadev.dev}`) && Path(`/plb-sanitaire`)
+      - traefik.http.routers.plb-sanitaire-mcp.entrypoints=websecure
+      - traefik.http.routers.plb-sanitaire-mcp.middlewares=plb-sanitaire-mcp-path,api-ratelimit@file,csp-api@file
+      - traefik.http.routers.plb-sanitaire-mcp.service=cvc-gaines
+      - traefik.http.middlewares.plb-sanitaire-mcp-path.replacepath.path=/plb-sanitaire/mcp
     depends_on:
       postgres:
         condition: service_healthy

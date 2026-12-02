@@ -4,7 +4,7 @@ import type { ApiKeyInfo, CreatedApiKey } from '../types';
 const BASE = '/api/admin/api-keys';
 
 /** Portées connues côté serveur (cf. ApiKeyScopes). */
-export const API_KEY_SCOPES = ['cvc-gaines'] as const;
+export const API_KEY_SCOPES = ['cvc-gaines', 'plb-sanitaire'] as const;
 
 export interface CreateApiKeyInput {
   name: string;
