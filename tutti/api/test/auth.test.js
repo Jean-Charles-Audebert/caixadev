@@ -61,19 +61,37 @@ test("les cookies de session sont HttpOnly et SameSite=Strict", async () => {
 
 const EXPECTED = {
   membre: [],
-  meneur: ["instruments.read", "members.read_private"],
-  suppleant_instru: ["instruments.manage", "instruments.read", "repairs.notify"],
+  meneur: [
+    "costumes.read", "events.manage", "instruments.read", "members.read_private", "tour.read", "treasury.read",
+  ],
+  suppleant_instru: [
+    "costumes.read", "events.manage", "instruments.manage", "instruments.read", "members.manage", "members.read_private",
+    "repairs.notify", "roles.manage", "seasons.manage", "tour.read", "treasury.read",
+  ],
   elu_instru: [
-    "instruments.manage", "instruments.read", "members.manage", "members.read_private",
-    "repairs.notify", "roles.manage", "seasons.manage",
+    "costumes.read", "events.manage", "instruments.manage", "instruments.read", "members.manage", "members.read_private",
+    "repairs.notify", "roles.manage", "seasons.manage", "tour.read", "treasury.read",
   ],
   elu_tresorerie: [
-    "dues.manage", "instruments.read", "members.manage", "members.read_private", "roles.manage", "seasons.manage",
+    "costumes.read", "dues.manage", "events.manage", "instruments.read", "members.manage", "members.read_private",
+    "roles.manage", "seasons.manage", "tour.read", "treasury.manage", "treasury.read",
   ],
-  bureau: ["instruments.read", "members.manage", "members.read_private", "roles.manage", "seasons.manage"],
+  elu_costume: [
+    "costumes.manage", "costumes.read", "events.manage", "instruments.read", "members.manage", "members.read_private",
+    "roles.manage", "seasons.manage", "tour.read", "treasury.read",
+  ],
+  bureau: [
+    "costumes.read", "events.manage", "instruments.read", "members.manage", "members.read_private", "roles.manage",
+    "seasons.manage", "tour.read", "treasury.read",
+  ],
   admin_site: [
-    "dues.manage", "instruments.manage", "instruments.read", "members.delete", "members.manage",
-    "members.read_private", "roles.manage", "seasons.manage",
+    "audit.read", "costumes.manage", "costumes.read", "dues.manage", "events.manage", "instruments.manage",
+    "instruments.read", "members.delete", "members.manage", "members.read_private", "roles.manage", "seasons.manage",
+    "tour.manage", "tour.read", "treasury.manage", "treasury.read",
+  ],
+  elu_tour: [
+    "costumes.read", "events.manage", "instruments.read", "members.manage", "members.read_private", "roles.manage",
+    "seasons.manage", "tour.manage", "tour.read", "treasury.read",
   ],
 };
 
@@ -87,7 +105,7 @@ for (const [persona, permissions] of Object.entries(EXPECTED)) {
   });
 }
 
-test("seul le bureau peut modifier les instruments s'il est à la Com' Instru", async () => {
+test("au bureau, seule la Com' Instru modifie les instruments", async () => {
   const bureau = await (await loginAs("bureau")).get("/api/auth/me");
   assert.ok(!bureau.body.member.permissions.includes("instruments.manage"));
   const suppleant = await (await loginAs("suppleant_instru")).get("/api/auth/me");

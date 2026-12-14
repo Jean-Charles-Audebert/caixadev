@@ -1,12 +1,13 @@
 const express = require("express");
 const path = require("path");
-const multer = require("multer");
 const Joi = require("joi");
 const { HttpError } = require("../../../shared/http");
 const { config } = require("../config");
 const { pool } = require("../db/pool");
 const { requireAuth } = require("../auth/middleware");
 const { listTrombinoscope, getProfile } = require("../members/profiles");
+const { imageUpload } = require("../lib/imageUpload");
+const { noPublicUpload } = require("../lib/publicDemo");
 const { AVATAR_DIR, isAvatarFile, saveAvatar, removeAvatar } = require("../lib/avatars");
 const { PUPITRES } = require("../lib/pupitres");
 const { EMAIL_PREFERENCES } = require("../notifications/service");
@@ -41,7 +42,9 @@ const profileSchema = Joi.object({
   contactEmail: Joi.string().trim().email({ tlds: { allow: false } }).max(254).allow("", null),
   costumeTopSize: Joi.string().valid(...SIZES).allow("", null),
   costumeBottomSize: Joi.string().valid(...SIZES).allow("", null),
+  costumeCut: Joi.string().valid("femme", "homme").allow("", null),
   birthDate: Joi.date().iso().min("1920-01-01").max(today()).allow(null),
+  joinedYear: Joi.number().integer().min(1990).max(new Date().getFullYear()).allow(null),
   addressPublic: Joi.boolean(),
   phonePublic: Joi.boolean(),
   contactEmailPublic: Joi.boolean(),
@@ -61,7 +64,9 @@ const COLUMNS = {
   contactEmail: "contact_email",
   costumeTopSize: "costume_top_size",
   costumeBottomSize: "costume_bottom_size",
+  costumeCut: "costume_cut",
   birthDate: "birth_date",
+  joinedYear: "joined_year",
   addressPublic: "address_public",
   phonePublic: "phone_public",
   contactEmailPublic: "contact_email_public",
@@ -106,21 +111,8 @@ router.post("/me/onboarding", async (req, res, next) => {
 });
 
 // ------------------------------------------------------------------ Avatar
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024, files: 1 },
-  fileFilter: (req, file, cb) => {
-    const ok = ["image/jpeg", "image/png", "image/webp"].includes(file.mimetype);
-    cb(ok ? null : new HttpError(400, "Format accepté : JPEG, PNG ou WebP"), ok);
-  },
-});
-
 // PUT /api/members/me/avatar (champ « avatar »)
-// Démo publique : pas d'envoi de photo (contenu non modéré, visible de tous les visiteurs)
-const noPublicUpload = (req, res, next) =>
-  config.demo.public ? next(new HttpError(403, "Envoi de photo désactivé dans la démo publique")) : next();
-
-router.put("/me/avatar", noPublicUpload, upload.single("avatar"), async (req, res, next) => {
+router.put("/me/avatar", noPublicUpload, imageUpload.single("avatar"), async (req, res, next) => {
   try {
     if (!req.file) throw new HttpError(400, "Aucune image reçue");
     let file;
@@ -153,14 +145,18 @@ router.delete("/me/avatar", async (req, res, next) => {
 });
 
 // ------------------------------------------------------------------ Fiche d'un membre
-// GET /api/members/:id
+// Un membre sans responsabilité : ce que voit « tout le monde »
+const ORDINARY_MEMBER = { id: 0, permissions: [], isSuperAdmin: false };
+
+// GET /api/members/:id ; ?apercu=1 sur sa propre fiche : la fiche telle que la voit un membre sans responsabilité
 router.get("/:id", async (req, res, next) => {
   try {
     const id = Number.parseInt(req.params.id, 10);
     if (!Number.isInteger(id) || String(id) !== req.params.id) throw new HttpError(404, "Membre introuvable");
-    const profile = await getProfile(id, req.member);
+    const preview = req.query.apercu === "1" && id === req.member.id;
+    const profile = await getProfile(id, preview ? ORDINARY_MEMBER : req.member);
     if (!profile) throw new HttpError(404, "Membre introuvable");
-    res.json({ profile });
+    res.json({ profile: preview ? { ...profile, preview } : profile });
   } catch (err) {
     next(err);
   }

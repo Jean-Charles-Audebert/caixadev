@@ -15,6 +15,15 @@ const { svgAvatar } = require("./avatarArt");
 const { organisation, lightsEnabled } = require("../config/organisation");
 const { kitFor } = require("../lights/service");
 const { questionsFor, typeLabel } = require("../repairs/checklists");
+const { seedEvents } = require("./seedEvents");
+const { seedTreasury } = require("./seedTreasury");
+const { seedClaims } = require("./seedClaims");
+const { seedClients } = require("./seedClients");
+const { seedQuotes } = require("./seedQuotes");
+const { seedAudit } = require("./seedAudit");
+const { seedActivity } = require("./seedActivity");
+const { seedInvoices, payDemoInvoices } = require("./seedInvoices");
+const { seedCostumes, seedAssignments, seedLoans, seedEventCostumes, svgCostume } = require("./seedCostumes");
 
 // Générateur pseudo-aléatoire déterministe : la démo est identique à chaque réinitialisation
 const makeRandom = (seed) => () => {
@@ -48,22 +57,23 @@ const STREETS = ["rue des Embruns", "quai des Tambours", "allée du Rythme", "av
 const PERSONA_MEMBERS = [
   { persona: "membre", first: "Camille", last: "Démo", nickname: null },
   { persona: "meneur", first: "Malo", last: "Démo", nickname: "Baguette", roles: ["meneur"] },
-  { persona: "elu_instru", first: "Ilan", last: "Démo", nickname: "Clé de 12", roles: ["bureau"], commissions: [["instru", "elu"]] },
+  { persona: "elu_instru", first: "Ilan", last: "Démo", nickname: "Clé de 12", commissions: [["instru", "elu"]] },
   { persona: "suppleant_instru", first: "Lou", last: "Démo", nickname: "Watt", commissions: [["instru", "suppleant"]] },
-  { persona: "elu_tresorerie", first: "Tess", last: "Démo", nickname: null, roles: ["bureau"], commissions: [["tresorerie", "elu"]] },
-  { persona: "bureau", first: "Bruno", last: "Démo", nickname: "Président", roles: ["bureau"], commissions: [["communication", "elu"]] },
+  { persona: "elu_tresorerie", first: "Tess", last: "Démo", nickname: null, commissions: [["tresorerie", "elu"]] },
+  { persona: "elu_costume", first: "Coline", last: "Démo", nickname: "Paillettes", commissions: [["costume", "elu"]] },
+  { persona: "elu_tour", first: "Théo", last: "Démo", nickname: "Roadie", commissions: [["tour", "elu"]] },
+  { persona: "bureau", first: "Bruno", last: "Démo", nickname: "Président", commissions: [["communication", "elu"]] },
   { persona: "admin_site", first: "Ada", last: "Démo", nickname: "Admin", roles: ["admin_site"] },
 ];
 
 // Parc fictif, répartition et pupitres des profils : config/organisation.js (organisation.demo)
 const DEMO = organisation.demo;
 
-// Autres élus du bureau, et quelques suppléants hors bureau
+// Autres élus et quelques suppléants (tous au bureau)
 const OTHER_COMMISSIONS = [
-  { commissions: [["secretariat", "elu"]], roles: ["bureau"] },
-  { commissions: [["tour", "elu"]], roles: ["bureau"] },
-  { commissions: [["evenement", "elu"]], roles: ["bureau"] },
-  { commissions: [["costume", "elu"]], roles: ["bureau"] },
+  { commissions: [["secretariat", "elu"]] },
+  { commissions: [["tour", "suppleant"]] },
+  { commissions: [["evenement", "elu"]] },
   { commissions: [["costume", "suppleant"]] },
   { commissions: [["evenement", "suppleant"]] },
 ];
@@ -131,10 +141,11 @@ const seedDemo = async ({ force = false, log = console.log } = {}) => {
 
   await migrate({ log: () => {} });
 
+  let costumes = [];
   await withTransaction(async (db) => {
     // Remise à zéro des données (les tables de référence rôles/commissions sont conservées)
     await db.query(`
-      TRUNCATE audit_log, outbox_emails, notifications, repair_requests, light_loans, light_equipment,
+      TRUNCATE audit_log, activity_log, clients, costume_collections, treasury_entries, treasury_categories, outbox_emails, notifications, repair_requests, light_loans, light_equipment, event_reminders, event_guests, event_responses, events, event_series, venues,
                instrument_assignments, instruments,
                user_commissions, user_roles, memberships, seasons, users RESTART IDENTITY CASCADE
     `);
@@ -388,6 +399,20 @@ const seedDemo = async ({ force = false, log = console.log } = {}) => {
       }
     }
 
+    const agenda = await seedEvents(db, await personaId("meneur"));
+    log(`✓ Démo : agenda avec ${agenda.venues} lieux et ${agenda.events} événements`);
+    log(`✓ Démo : ${await seedClients(db)} clients du Tour, ${await seedQuotes(db)} devis et ${await seedInvoices(db)} facture(s)`);
+
+    costumes = await seedCostumes(db, rand);
+    await seedEventCostumes(db);
+    const treasury = await seedTreasury(db);
+    log(`✓ Démo : trésorerie avec ${treasury.categories} catégories, ${treasury.entries} écritures, ${treasury.receipts} justificatifs, ${treasury.dues} cotisations encaissées et ${treasury.transfers} virements internes`);
+    log(`✓ Démo : ${await seedClaims(db)} demandes de défraiement`);
+    log(`✓ Démo : ${await payDemoInvoices(db)} paiement(s) de facture`);
+    log(`✓ Démo : ${costumes.length} collections de costumes, ${await seedAssignments(db, rand)} pièces attribuées, ${await seedLoans(db)} prêts`);
+    log(`✓ Démo : ${await seedAudit(db)} lignes au journal des modifications`);
+    log(`✓ Démo : ${await seedActivity(db)} lignes au journal d'activité`);
+
     log(`✓ Démo : ${members.length} membres fictifs, 2 saisons (2026-2027 en cours), ${PERSONA_MEMBERS.length} profils de démonstration`);
   });
 
@@ -406,6 +431,10 @@ const seedDemo = async ({ force = false, log = console.log } = {}) => {
     const file = await saveAvatar(png);
     await pool.query("UPDATE users SET avatar_path = $1 WHERE id = $2", [file, u.id]);
     count += 1;
+  }
+  for (const c of costumes) {
+    const file = await saveAvatar(await sharp(Buffer.from(svgCostume(c.colors))).png().toBuffer());
+    await pool.query("UPDATE costume_collections SET photo_path = $1 WHERE id = $2", [file, c.id]);
   }
   log(`✓ Démo : ${count} avatars illustrés générés dans ${path.relative(process.cwd(), AVATAR_DIR) || AVATAR_DIR}`);
 };

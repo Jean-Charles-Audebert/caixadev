@@ -64,6 +64,24 @@ const config = {
   },
 
   frontendUrl: (process.env.FRONTEND_URL || "http://localhost:5174").replace(/\/+$/, ""),
+  // Fuseau horaire de l'association : heures des répétitions, jours des événements
+  timeZone: process.env.ORG_TIMEZONE || "Europe/Paris",
+  // Position de l'association (coucher du soleil des prestations sans lieu situé sur la carte)
+  orgPosition: { lat: Number(process.env.ORG_LATITUDE || 46.16), lon: Number(process.env.ORG_LONGITUDE || -1.15) },
+  // Prévisions météo des événements (Open-Meteo) ; vide = désactivées
+  weatherUrl: process.env.WEATHER_URL ?? (IS_TEST ? "" : "https://api.open-meteo.com/v1/forecast"),
+  // Recherche d'un lieu sur la carte (Photon / OpenStreetMap) ; vide = désactivée ; pays proposés (codes ISO)
+  geocodeUrl: process.env.GEOCODE_URL ?? (IS_TEST ? "" : "https://photon.komoot.io/api/"),
+  geocodeCountries: process.env.GEOCODE_COUNTRIES || "fr",
+
+  // Mois de début de l'exercice comptable (1 à 12) : 10 = du 1er octobre au 30 septembre
+  fiscalYearStartMonth: Math.min(12, Math.max(1, Number(process.env.FISCAL_YEAR_START_MONTH || 10))),
+  // Jours après leur date au bout desquels les événements proposés par les membres sont effacés
+  memberEventRetentionDays: Number(process.env.MEMBER_EVENT_RETENTION_DAYS || 28),
+  // Jours de conservation du journal d'activité (connexions, pages vues, erreurs)
+  activityRetentionDays: Number(process.env.ACTIVITY_RETENTION_DAYS || 90),
+  // Nombre de jours avant une prestation à partir duquel les membres ne modifient plus leur réponse
+  responseLockDays: Number(process.env.RESPONSE_LOCK_DAYS || 14),
   trustProxy: process.env.TRUST_PROXY !== undefined ? Number(process.env.TRUST_PROXY) : IS_PRODUCTION ? 2 : 0,
   behindCloudflare: process.env.BEHIND_CLOUDFLARE === "true",
 };
