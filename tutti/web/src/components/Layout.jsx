@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { notificationsApi } from "../lib/api";
+import { trackPage } from "../lib/activity";
+import { GESTION_PERMISSIONS, inGestion } from "../lib/gestion";
 import { useSession } from "../lib/session";
 import { Avatar } from "./Identity";
 import { Onboarding } from "./Onboarding";
+import { SyncBanner } from "./SyncBanner";
+
 const logo = "/api/brand/logo.svg"; // logo de l'organisation, généré par l'API
 
 /**
@@ -24,6 +28,7 @@ export const Layout = () => {
   useEffect(() => {
     refreshUnread();
   }, [location.pathname, refreshUnread]);
+  useEffect(() => trackPage(location.pathname), [location.pathname]);
   useEffect(() => {
     const timer = setInterval(refreshUnread, 60000);
     return () => clearInterval(timer);
@@ -56,6 +61,7 @@ export const Layout = () => {
         </div>
       </header>
 
+      <SyncBanner />
       <main className="content" id="contenu">
         <Outlet context={{ refreshUnread }} />
       </main>
@@ -65,11 +71,12 @@ export const Layout = () => {
         <NavLink to="/" end>
           Trombi
         </NavLink>
-        {can("instruments.read") && <NavLink to="/instruments">Instruments</NavLink>}
-        {["members.read_private", "dues.manage", "roles.manage", "seasons.manage"].some(can) && (
-          <NavLink to="/gestion">Gestion</NavLink>
+        <NavLink to="/agenda">Agenda</NavLink>
+        {GESTION_PERMISSIONS.some(can) && (
+          <NavLink to="/gestion" className={() => (inGestion(location.pathname) ? "active" : undefined)}>
+            Gestion
+          </NavLink>
         )}
-        <NavLink to="/moi">Mon profil</NavLink>
       </nav>
     </div>
   );

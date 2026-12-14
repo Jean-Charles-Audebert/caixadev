@@ -21,17 +21,27 @@ const PERSONAS = [
   {
     key: "suppleant_instru",
     label: "Suppléant Com' Instru",
-    description: "Mêmes droits que l'élu sur les instruments, sans être au bureau.",
+    description: "Au bureau, avec les mêmes droits que l'élu sur les instruments.",
   },
   {
     key: "elu_tresorerie",
     label: "Élu Com' Trésorerie (Bureau)",
-    description: "Gère les cotisations et les cautions.",
+    description: "Tient la trésorerie : écritures, justificatifs, cotisations et cautions.",
+  },
+  {
+    key: "elu_costume",
+    label: "Élu Com' Costume (Bureau)",
+    description: "Gère les collections de costumes et leur stock.",
+  },
+  {
+    key: "elu_tour",
+    label: "Élu Com' Tour (Bureau)",
+    description: "Gère les clients des prestations et leurs organisateurs, puis les devis et les factures.",
   },
   {
     key: "bureau",
-    label: "Bureau",
-    description: "Gère les membres, les saisons, les rôles et les commissions. Consulte les instruments.",
+    label: "Élu Com' Communication (Bureau)",
+    description: "Comme tout le bureau : gère les membres, les saisons, les rôles et les commissions. Consulte les instruments.",
   },
   {
     key: "admin_site",

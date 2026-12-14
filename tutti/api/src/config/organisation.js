@@ -90,6 +90,8 @@ const PRESETS = {
         elu_instru: "surdo1",
         suppleant_instru: "surdo2",
         elu_tresorerie: "tamborim",
+        elu_costume: "caixa",
+        elu_tour: "repique",
         bureau: "caixa",
         admin_site: "agogo",
       },

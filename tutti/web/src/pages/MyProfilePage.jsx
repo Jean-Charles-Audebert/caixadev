@@ -4,6 +4,10 @@ import { membersApi, repairsApi } from "../lib/api";
 import { useSession } from "../lib/session";
 import { Avatar, MemberBadges } from "../components/Identity";
 import { AvatarEditor } from "../components/AvatarEditor";
+import { PushSettings } from "../components/PushSettings";
+import { MemberCostumes } from "./costumes/MemberCostumes";
+import { Credit } from "../components/Credit";
+import { MemberAttendance } from "./events/MemberAttendance";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
@@ -20,7 +24,7 @@ const SIZE_FIELDS = [
 
 const pad = (n) => String(n).padStart(2, "0");
 
-// Préférence de notification par e-mail (les notifications push viendront plus tard)
+// Préférence de notification par e-mail (les notifications push se règlent par appareil)
 const EMAIL_PREFERENCES = [
   {
     key: "si_non_lu",
@@ -41,6 +45,8 @@ const toForm = (p) => {
   const b = p.birthday;
   form.birthDate = b?.year ? `${b.year}-${pad(b.month)}-${pad(b.day)}` : "";
   form.birthYearPublic = b?.yearPublic ?? true;
+  form.joinedYear = p.joinedYear ? String(p.joinedYear) : "";
+  form.costumeCut = p.costumeCut || "";
   form.notifyEmail = p.preferences?.notifyEmail || "si_non_lu";
   return form;
 };
@@ -53,7 +59,7 @@ const VisibilityToggle = ({ id, checked, onChange }) => (
 );
 
 export const MyProfilePage = () => {
-  const { member, reload, demoPublic } = useSession();
+  const { member, reload, demoPublic, org } = useSession();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState(null);
   const [status, setStatus] = useState(null); // { type, text }
@@ -89,8 +95,17 @@ export const MyProfilePage = () => {
     setSaving(true);
     setStatus(null);
     try {
-      const { profile: p } = await membersApi.updateMe({ ...form, birthDate: form.birthDate || null });
-      await applyProfile(p, "Profil enregistré");
+      const result = await membersApi.updateMe(
+        {
+          ...form,
+          birthDate: form.birthDate || null,
+          joinedYear: form.joinedYear ? Number(form.joinedYear) : null,
+          costumeCut: form.costumeCut || null,
+        },
+        profile,
+      );
+      if (result.queued) setStatus({ type: "success", text: "Hors ligne : profil enregistré sur l'appareil, envoyé au retour du réseau." });
+      else await applyProfile(result.profile, "Profil enregistré");
     } catch (err) {
       setStatus({ type: "error", text: err.message });
     } finally {
@@ -153,7 +168,7 @@ export const MyProfilePage = () => {
           {profile.firstName} {profile.lastName}
         </p>
         <MemberBadges member={profile} />
-        <Link to={`/membres/${profile.id}`} className="small">
+        <Link to={`/membres/${profile.id}?apercu=1`} className="small">
           Voir mon profil comme les autres membres le voient
         </Link>
       </header>
@@ -218,7 +233,25 @@ export const MyProfilePage = () => {
             <VisibilityToggle id={`${f.key}-public`} checked={form[f.flag]} onChange={set(f.flag)} />
           </div>
         ))}
+        <div className="field">
+          <label htmlFor="costumeCut">Coupe de costume</label>
+          <select id="costumeCut" value={form.costumeCut} onChange={(e) => set("costumeCut")(e.target.value)}>
+            <option value="">—</option>
+            <option value="femme">Femme</option>
+            <option value="homme">Homme</option>
+          </select>
+          <p className="muted small">Pour recevoir la tenue de votre pupitre. Visible par les responsables seulement.</p>
+        </div>
       </div>
+      <MemberAttendance memberId={member.id} isMe />
+      <div className="card">
+        <h2>Défraiements</h2>
+        <p className="small">
+          <Link to="/moi/defraiements">Mes demandes de défraiement</Link> : leur suivi, y compris celles établies pour vous
+          par la trésorerie.
+        </p>
+      </div>
+      <MemberCostumes memberId={member.id} isMe />
 
       <div className="card">
         <h2>Costume</h2>
@@ -239,6 +272,19 @@ export const MyProfilePage = () => {
       </div>
 
       <div className="card">
+        <h2>{org.shortName}</h2>
+        <label htmlFor="joinedYear">Année d'arrivée dans l'association</label>
+        <input
+          id="joinedYear"
+          type="number"
+          min={1990}
+          max={new Date().getFullYear()}
+          value={form.joinedYear}
+          onChange={(e) => set("joinedYear")(e.target.value)}
+        />
+      </div>
+
+      <div className="card">
         <h2>Anniversaire</h2>
         <label htmlFor="birthDate">Date de naissance</label>
         <input id="birthDate" type="date" value={form.birthDate} onChange={(e) => set("birthDate")(e.target.value)} />
@@ -254,8 +300,10 @@ export const MyProfilePage = () => {
         </label>
       </div>
 
-      <div className="card">
+      <div className="card" id="notifications">
         <h2>Notifications</h2>
+        <PushSettings />
+        <h3 className="small">Par e-mail</h3>
         <p className="muted small">
           Elles arrivent toujours dans l'application (🔔). Choisissez quand recevoir aussi un e-mail :
         </p>
@@ -300,6 +348,7 @@ export const MyProfilePage = () => {
           {saving ? "Enregistrement…" : "Enregistrer"}
         </button>
       </div>
+      <Credit />
     </form>
   );
 };

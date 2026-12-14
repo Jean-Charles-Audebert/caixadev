@@ -18,7 +18,7 @@ const FIELDS = [
   { key: "joinedYear", label: "Année d'arrivée", type: "number" },
 ];
 
-const emptyForm = () => Object.fromEntries([...FIELDS.map((f) => [f.key, ""]), ["costumeTopSize", ""], ["costumeBottomSize", ""], ["homePupitre", ""]]);
+const emptyForm = () => Object.fromEntries([...FIELDS.map((f) => [f.key, ""]), ["costumeTopSize", ""], ["costumeBottomSize", ""], ["costumeCut", ""], ["homePupitre", ""]]);
 const toForm = (m) => Object.fromEntries(Object.keys(emptyForm()).map((k) => [k, m[k] ?? ""]));
 
 /**
@@ -121,7 +121,7 @@ export const AdminMemberPage = () => {
 
   return (
     <section className="admin-member">
-      <Link to="/gestion" className="back-link">
+      <Link to="/gestion/membres" className="back-link">
         ← Gestion
       </Link>
 
@@ -193,6 +193,14 @@ export const AdminMemberPage = () => {
                 </select>
               </div>
             ))}
+            <div>
+              <label htmlFor="am-costumeCut">Coupe de costume</label>
+              <select id="am-costumeCut" value={form.costumeCut} onChange={set("costumeCut")}>
+                <option value="">—</option>
+                <option value="femme">Femme</option>
+                <option value="homme">Homme</option>
+              </select>
+            </div>
           </div>
           {isNew && (
             <label className="check">
@@ -261,6 +269,7 @@ export const AdminMemberPage = () => {
                       min="0"
                       step="1"
                       defaultValue={m.membership.duesAmountPaid ?? ""}
+                      placeholder="celui de la saison"
                       disabled={busy}
                       onBlur={(e) =>
                         run(
@@ -313,6 +322,7 @@ export const AdminMemberPage = () => {
                 ))}
               </div>
               <h2 className="spaced-title">Commissions {org.season}</h2>
+              <p className="muted small">Élu ou suppléant, un membre de commission fait partie du bureau.</p>
               <div className="grid-2">
                 {org.commissions.map((c) => (
                   <div key={c.key}>
@@ -331,7 +341,7 @@ export const AdminMemberPage = () => {
                     >
                       <option value="">—</option>
                       <option value="suppleant">Suppléant</option>
-                      <option value="elu">Élu (membre du bureau)</option>
+                      <option value="elu">Élu</option>
                     </select>
                   </div>
                 ))}
@@ -380,7 +390,7 @@ export const AdminMemberPage = () => {
                       const typed = window.prompt(`Pour supprimer définitivement ${m.firstName} ${m.lastName}, tapez SUPPRIMER`);
                       if (typed !== "SUPPRIMER") return;
                       const ok = await run(() => adminApi.remove(m.id));
-                      if (ok) navigate("/gestion", { replace: true });
+                      if (ok) navigate("/gestion/membres", { replace: true });
                     }}
                   >
                     Supprimer définitivement

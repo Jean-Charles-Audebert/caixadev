@@ -7,6 +7,7 @@ const { pool, withTransaction } = require("../db/pool");
 const { displayName, hasPermission } = require("../auth/permissions");
 const { avatarUrl } = require("../lib/avatars");
 const { audit } = require("../lib/audit");
+const { syncSeasonDues } = require("../treasury/dues");
 
 const person = (u) => ({
   id: u.id,
@@ -33,9 +34,19 @@ const listSeasons = async () => {
     startDate: s.start_date,
     endDate: s.end_date,
     isCurrent: s.is_current,
+    duesAmount: s.dues_amount === null ? null : Number(s.dues_amount),
     stats: { members: s.members, paid: s.paid, partial: s.partial, deposits: s.deposits },
   }));
 };
+
+// Montant de la cotisation d'une saison ; les recettes des cotisations payées sans montant précisé suivent
+const setSeasonDuesAmount = (seasonId, amount, actor) =>
+  withTransaction(async (db) => {
+    const { rows } = await db.query("UPDATE seasons SET dues_amount = $1 WHERE id = $2 RETURNING label", [amount, seasonId]);
+    if (!rows.length) throw new HttpError(404, "Saison introuvable");
+    await syncSeasonDues(db, seasonId);
+    await audit(db, { actorId: actor.id, action: "season.dues_amount", targetType: "season", targetId: seasonId, details: { amount } });
+  });
 
 // Dernier lundi de septembre d'une année
 const lastMondayOfSeptember = (year) => {
@@ -61,8 +72,8 @@ const openNextSeason = ({ carryCommissions }, actor) =>
     const end = new Date(lastMondayOfSeptember(startYear + 1).getTime() - 86400000);
     await db.query("UPDATE seasons SET is_current = false WHERE is_current");
     const { rows } = await db.query(
-      "INSERT INTO seasons (label, start_date, end_date, is_current) VALUES ($1, $2, $3, true) RETURNING id",
-      [label, iso(start), iso(end)]
+      "INSERT INTO seasons (label, start_date, end_date, is_current, dues_amount) VALUES ($1, $2, $3, true, $4) RETURNING id",
+      [label, iso(start), iso(end), current[0]?.dues_amount ?? null]
     );
     const seasonId = rows[0].id;
     const previousId = current[0]?.id;
@@ -157,16 +168,6 @@ const revokeRole = (userId, key, actor) =>
   withTransaction(async (db) => {
     const role = await visibleRole(db, key);
     checkRoleGrant(role, actor);
-    if (key === "bureau") {
-      // Un élu de commission doit rester au bureau
-      const { rows } = await db.query(
-        `SELECT c.label FROM user_commissions uc JOIN commissions c ON c.id = uc.commission_id
-           JOIN seasons s ON s.id = uc.season_id AND s.is_current
-          WHERE uc.user_id = $1 AND uc.level = 'elu'`,
-        [userId]
-      );
-      if (rows.length) throw new HttpError(409, `Élu de la Com' ${rows[0].label} : désignez d'abord un autre élu`);
-    }
     await db.query("DELETE FROM user_roles WHERE user_id = $1 AND role_id = $2", [userId, role.id]);
     await audit(db, { actorId: actor.id, action: "role.revoke", targetType: "member", targetId: userId, details: { role: key } });
   });
@@ -218,8 +219,8 @@ const deleteRole = (key, actor) =>
   });
 
 /**
- * Place un membre dans une commission (saison en cours) comme élu ou suppléant.
- * L'élu doit être au bureau ; s'il y avait déjà un élu, celui-ci devient suppléant.
+ * Place un membre dans une commission (saison en cours) comme élu ou suppléant :
+ * il entre ainsi au bureau. S'il y avait déjà un élu, celui-ci devient suppléant.
  */
 const setCommissionMember = (commissionKey, userId, level, actor) =>
   withTransaction(async (db) => {
@@ -229,11 +230,6 @@ const setCommissionMember = (commissionKey, userId, level, actor) =>
     if (!season.length) throw new HttpError(409, "Aucune saison en cours");
     await activeMember(db, userId);
     if (level === "elu") {
-      const { rows: bureau } = await db.query(
-        "SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = $1 AND r.key = 'bureau'",
-        [userId]
-      );
-      if (!bureau.length) throw new HttpError(409, "L'élu d'une commission doit faire partie du bureau");
       await db.query(
         "UPDATE user_commissions SET level = 'suppleant' WHERE commission_id = $1 AND season_id = $2 AND level = 'elu' AND user_id <> $3",
         [c[0].id, season[0].id, userId]
@@ -260,6 +256,7 @@ const removeCommissionMember = (commissionKey, userId, actor) =>
 
 module.exports = {
   listSeasons,
+  setSeasonDuesAmount,
   openNextSeason,
   getOrganisation,
   grantRole,

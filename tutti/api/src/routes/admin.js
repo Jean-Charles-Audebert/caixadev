@@ -1,20 +1,30 @@
 const express = require("express");
 const Joi = require("joi");
 const { HttpError } = require("../../../shared/http");
-const { requireAuth } = require("../auth/middleware");
-const { hasPermission } = require("../auth/permissions");
+const { requireAuth, requireAny } = require("../auth/middleware");
 const members = require("../admin/members");
+const membersCsv = require("../admin/membersCsv");
 const { PUPITRE_KEYS } = require("../lib/pupitres");
 const organisation = require("../admin/organisation");
+const auditLog = require("../admin/auditLog");
+const activityLog = require("../activity/read");
+const { dashboard } = require("../admin/dashboard");
 
 const router = express.Router();
 router.use(requireAuth);
 
-// Au moins une des permissions
-const requireAny =
-  (...permissions) =>
-  (req, res, next) =>
-    permissions.some((p) => hasPermission(req.member, p)) ? next() : next(new HttpError(403, "Accès non autorisé"));
+// Accès à l'espace de gestion (tableau de bord) : l'un de ces droits suffit
+const GESTION_PERMISSIONS = [
+  "members.read_private",
+  "dues.manage",
+  "roles.manage",
+  "seasons.manage",
+  "instruments.read",
+  "costumes.read",
+  "costumes.manage",
+  "treasury.read",
+  "tour.read",
+];
 
 const handle = (fn) => async (req, res, next) => {
   try {
@@ -46,6 +56,7 @@ const memberFields = {
   address: Joi.string().trim().max(200).allow("", null),
   costumeTopSize: Joi.string().valid(...SIZES).allow("", null),
   costumeBottomSize: Joi.string().valid(...SIZES).allow("", null),
+  costumeCut: Joi.string().valid("femme", "homme").allow("", null),
   birthDate: Joi.date().iso().min("1920-01-01").max(today()).allow(null, ""),
   joinedYear: Joi.number().integer().min(1990).max(2100).allow(null),
   homePupitre: Joi.string().valid(...PUPITRE_KEYS).allow("", null),
@@ -54,12 +65,50 @@ const memberFields = {
 const canRead = requireAny("members.read_private", "dues.manage");
 
 // ------------------------------------------------------------------ Membres
+// Tableau de bord : ce qui attend le membre selon ses droits, et les chiffres de la saison
+router.get(
+  "/tableau-de-bord",
+  requireAny(...GESTION_PERMISSIONS),
+  handle(async (req, res) => res.json(await dashboard(req.member))),
+);
+
 router.get(
   "/members",
   canRead,
   handle(async (req, res) => {
     const status = ["actif", "ancien", "tous"].includes(req.query.status) ? req.query.status : "actif";
     res.json({ members: await members.listMembers(status) });
+  })
+);
+
+// Import et export CSV des adhérents, pour le bureau et l'admin du site (déclarés avant /members/:id)
+const canImport = requireAny("members.manage");
+const newMemberSchema = Joi.object({
+  ...memberFields,
+  firstName: memberFields.firstName.required(),
+  lastName: memberFields.lastName.required(),
+});
+
+router.get(
+  "/members/export",
+  canImport,
+  handle(async (req, res) => {
+    const status = req.query.status === "tous" ? "tous" : "actif";
+    res.type("text/csv; charset=utf-8");
+    res.attachment(`adherents-${new Date().toISOString().slice(0, 10)}.csv`);
+    res.send(await membersCsv.exportMembers(status));
+  })
+);
+
+// Corps : le fichier CSV tel quel ; ?appliquer=1 crée les membres, sinon simple vérification
+router.post(
+  "/members/import",
+  canImport,
+  express.text({ type: "text/csv", limit: "1mb" }),
+  handle(async (req, res) => {
+    if (typeof req.body !== "string" || !req.body.trim()) throw new HttpError(400, "Fichier CSV vide");
+    const apply = req.query.appliquer === "1";
+    res.json(await membersCsv.importMembers(req.body, { apply, validate: (data) => validate(newMemberSchema, data) }, req.member));
   })
 );
 
@@ -172,6 +221,20 @@ router.post(
   })
 );
 
+// Montant de la cotisation d'une saison (null : non fixé)
+router.patch(
+  "/seasons/:id",
+  requireAny("seasons.manage", "dues.manage"),
+  handle(async (req, res) => {
+    const { duesAmount } = validate(
+      Joi.object({ duesAmount: Joi.number().positive().max(10000).precision(2).allow(null).required() }),
+      req.body
+    );
+    await organisation.setSeasonDuesAmount(parseId(req.params.id, "Saison introuvable"), duesAmount, req.member);
+    res.json({ seasons: await organisation.listSeasons() });
+  })
+);
+
 // ------------------------------------------------------------------ Rôles et commissions
 router.get(
   "/organisation",
@@ -257,6 +320,40 @@ router.delete(
     await organisation.removeCommissionMember(req.params.key, parseId(req.params.userId), req.member);
     res.json({ ok: true });
   })
+);
+
+// Journal des modifications : qui a fait quoi, quand (admin du site)
+const auditSchema = Joi.object({
+  domaine: Joi.string().pattern(/^[a-z_]+$/),
+  membre: Joi.number().integer().positive(),
+  avant: Joi.number().integer().positive(),
+});
+router.get(
+  "/journal",
+  requireAny("audit.read"),
+  handle(async (req, res) => {
+    const q = validate(auditSchema, req.query);
+    const [page, domains] = await Promise.all([
+      auditLog.listAudit({ domain: q.domaine, actorId: q.membre, before: q.avant }),
+      auditLog.listDomains(),
+    ]);
+    res.json({ ...page, domains });
+  }),
+);
+
+// Journal d'activité : connexions, parcours (pages vues) ou erreurs (admin du site)
+const activitySchema = Joi.object({
+  vue: Joi.string().valid(...activityLog.VIEWS).required(),
+  membre: Joi.number().integer().positive(),
+  avant: Joi.number().integer().positive(),
+});
+router.get(
+  "/activite",
+  requireAny("audit.read"),
+  handle(async (req, res) => {
+    const q = validate(activitySchema, req.query);
+    res.json(await activityLog.listActivity({ view: q.vue, userId: q.membre, before: q.avant }));
+  }),
 );
 
 module.exports = { router };

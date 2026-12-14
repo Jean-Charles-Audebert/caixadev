@@ -61,6 +61,7 @@ a {
   padding: 0.7rem 1.1rem;
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -313,6 +314,12 @@ label {
   font-weight: 600;
   color: #fff;
   background: var(--badge-color);
+}
+
+.badge-suppleant {
+  color: var(--badge-color);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--badge-color);
 }
 
 .badge-compact {
@@ -1568,4 +1575,1102 @@ fieldset.plain {
 input[type="color"] {
   height: 2.6rem;
   padding: 0.2rem;
+}
+
+/* ------------------------------------------------------------------ Agenda */
+.month-title {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+  text-transform: capitalize;
+  color: var(--muted);
+}
+
+.event-list,
+.venue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.event-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.9rem;
+  background: #fff;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.event-date {
+  display: grid;
+  justify-items: center;
+  min-width: 2.6rem;
+  line-height: 1.1;
+  color: var(--red);
+  text-transform: capitalize;
+}
+
+.event-date strong {
+  font-size: 1.35rem;
+}
+
+.event-main {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+}
+
+.event-cancelled .event-main strong {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.event-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.event-head h1 {
+  margin-bottom: 0;
+}
+
+.event-head p {
+  flex-basis: 100%;
+  margin: 0 0 1rem;
+}
+
+.event-description {
+  white-space: pre-line;
+}
+
+.agenda-foot {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.venue-archived input {
+  color: var(--muted);
+}
+
+.event-theme {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.series-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.leader-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+}
+
+.leader {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.leader-chosen {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.leader-chosen li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.leader-chosen li button {
+  margin-left: auto;
+}
+
+.leader-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.inline-field {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.chip-todo {
+  background: #fff3d6;
+  color: #7a5300;
+}
+
+.answer-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.answer-buttons .btn {
+  flex: 1;
+}
+
+.people {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.people li button {
+  margin-left: auto;
+}
+
+.pupitre-group h3 {
+  margin: 0.5rem 0 0.35rem;
+}
+
+.missing {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.event-pending {
+  color: #7a5300;
+  font-weight: 600;
+}
+
+.prestation-fields {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 1rem 0;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.prestation-fields legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.bureau-notes {
+  background: #fff3d6;
+  border-radius: 10px;
+  margin-top: 1rem;
+  padding: 0.25rem 0.9rem 0.5rem;
+}
+
+.sets {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.set-row {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 0.75rem;
+  padding: 0 0 0.5rem;
+}
+
+.attendance-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.attendance-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.attendance-list select {
+  width: auto;
+  min-width: 12rem;
+}
+
+.place-map {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+  border-radius: var(--radius);
+  margin-bottom: 0.25rem;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.weather-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.weather h2 {
+  margin-bottom: 0.25rem;
+}
+
+.weather p {
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.attendance-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.attendance-stats p {
+  margin: 0.25rem 0 0;
+}
+
+.attendance-stats-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.meter {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 0.4rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.stats-table th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.stats-table thead th {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.help-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.add-calendar {
+  margin-top: 0.75rem;
+}
+
+.push-settings {
+  margin-bottom: 1rem;
+}
+
+.push-prompt {
+  border-left: 4px solid var(--red);
+}
+
+.push-prompt p {
+  margin: 0 0 0.5rem;
+}
+
+/* ------------------------------------------------------------------ Costumes */
+.collection-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.collection-card {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--paper);
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.collection-card > span:last-child {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.collection-card img,
+.collection-head img {
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.collection-photo-empty {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  font-size: 2.5rem;
+  background: var(--line);
+  border-radius: 10px;
+}
+
+.collection-list.is-retired {
+  opacity: 0.7;
+}
+
+.collection-head {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.piece-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.piece-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.stock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.stock-grid label {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+
+.tabbar a {
+  min-width: 0;
+  font-size: clamp(0.72rem, 3.2vw, 1rem);
+}
+
+.dress-list,
+.wearer-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.dress-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dress-list select {
+  width: auto;
+}
+
+.wearer-list li {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.chip-action {
+  border: 0;
+  background: none;
+  padding: 0 0 0 0.35rem;
+  cursor: pointer;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.loan-items {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.loan-items li {
+  display: grid;
+  grid-template-columns: 2fr 1.3fr 4rem auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.loan-card p {
+  margin: 0.3rem 0;
+}
+
+.overview-collection + .overview-collection {
+  margin-top: 1.25rem;
+}
+
+.overview-collection h3 {
+  margin: 0 0 0.5rem;
+}
+
+.overview-collection .piece-list {
+  gap: 0.5rem;
+}
+
+/* ------------------------------------------------------------------ Trésorerie */
+.tabs-small {
+  font-size: 0.9rem;
+}
+
+.reference-group + .reference-group {
+  margin-top: 1rem;
+}
+
+.reference-group h3 {
+  margin: 0 0 0.3rem;
+}
+
+.reference-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.5rem;
+}
+
+.reference-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.reference-row.is-archived {
+  opacity: 0.6;
+}
+
+.row-actions {
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.treasury-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.treasury-totals > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.treasury-totals strong {
+  font-size: 1.1rem;
+}
+
+.negative {
+  color: var(--red);
+}
+
+.entry-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.entry-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.entry-amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.entry-recette .entry-amount {
+  color: #1f7a3a;
+}
+
+.entry-card p {
+  margin: 0.25rem 0;
+}
+
+.entry-notes {
+  font-style: italic;
+}
+
+.entry-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.settle-form {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.treasury-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.treasury-filters select {
+  font-size: 0.9rem;
+  padding: 0.5rem 0.6rem;
+}
+
+.entry-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  max-width: 100%;
+}
+
+.attachment-chip a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-remove {
+  border: 0;
+  background: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.dues-amount {
+  align-items: center;
+}
+
+.dues-amount input {
+  max-width: 7rem;
+}
+
+.breakdown,
+.months {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.breakdown li + li {
+  margin-top: 0.6rem;
+}
+
+.breakdown-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.breakdown-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 0.2rem;
+}
+
+.breakdown-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar-recette {
+  background: #2e8b57;
+}
+
+.bar-depense {
+  background: var(--red);
+}
+
+.months li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.months-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.months-bars .breakdown-bar {
+  height: 0.45rem;
+  min-width: 1px;
+}
+
+.legend {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.account-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+
+.account-line:last-of-type {
+  border-top: 1px solid var(--line);
+  margin-bottom: 0.4rem;
+}
+
+.account-card .card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-form {
+  margin: 0.5rem 0;
+}
+
+.transfer-list {
+  margin-top: 0.6rem;
+}
+
+.transfer-list .reference-row {
+  flex-wrap: nowrap;
+}
+
+.claims-card .card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.claims-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.6rem;
+}
+
+.claim {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.claim-form {
+  margin-top: 0.5rem;
+}
+
+.prestation-balance .card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prestation-balance h3 {
+  margin: 0.8rem 0 0;
+}
+
+.claim-decision {
+  margin-top: 0.4rem;
+}
+
+.client-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0 0;
+}
+
+.client-card.is-archived {
+  opacity: 0.6;
+}
+
+.client-form {
+  margin: 0.8rem 0;
+}
+
+.contact-primary {
+  margin-left: 0.4rem;
+}
+
+.chip-late {
+  background: #fde2e2;
+  color: var(--red-dark);
+}
+
+.reminders-due {
+  border-left: 4px solid var(--red);
+}
+
+.quote-lines {
+  border: 0;
+  padding: 0;
+  margin: 0.8rem 0;
+}
+
+.quote-line {
+  display: grid;
+  grid-template-columns: 1fr 3.2rem 4.8rem 2rem;
+  gap: 0.3rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.quote-line input {
+  min-width: 0;
+}
+
+.quote-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quote-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.quote-table th,
+.quote-table td {
+  padding: 0.35rem 0.25rem;
+  border-bottom: 1px solid #eee;
+  text-align: right;
+}
+
+.quote-table th:first-child,
+.quote-table td:first-child {
+  text-align: left;
+}
+
+.quote-table tfoot th {
+  border-bottom: 0;
+}
+
+.reminder-list .reference-row {
+  flex-wrap: nowrap;
+}
+
+.plain-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Classement des présences */
+.ranking-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.ranking-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.credit {
+  text-align: center;
+  margin: 1.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.credit a {
+  color: inherit;
+}
+
+/* Aperçu d'un import CSV */
+.import-rows {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+.import-rows li {
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.import-error {
+  color: var(--red);
+}
+.import-ignore {
+  opacity: 0.6;
+}
+
+/* Hors ligne et synchronisation */
+.sync-banner {
+  background: #fff4d6;
+  color: #5c4300;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.sync-banner p {
+  margin: 0.25rem 0 0;
+}
+
+.summary.summary-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Journal des modifications */
+.audit-list {
+  list-style: none;
+  padding: 0.25rem 1rem;
+}
+
+.audit-entry {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.audit-entry:last-child {
+  border-bottom: 0;
+}
+
+.audit-entry p {
+  margin: 0;
+}
+
+.audit-system {
+  width: 32px;
+  text-align: center;
+  font-size: 1.3rem;
+}
+
+.audit-actor {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--red);
+  cursor: pointer;
+}
+
+.audit-failed {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.audit-error {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* Dotations de costumes */
+.outfit-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.outfit + .outfit {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.outfit-pieces {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+}
+
+.outfit-form {
+  display: grid;
+  gap: 0.4rem;
+}
+
+/* Recherche d'un lieu sur la carte */
+.position-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.position-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.place-results ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.25rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.place-result {
+  width: 100%;
+  text-align: left;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.place-result:hover {
+  border-color: var(--red);
+}
+
+/* Devis et facture d'une prestation */
+.document-links {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0.5rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* Tableau de bord de la gestion */
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.figures,
+.space-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.figure,
+.space-tile {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.figure strong {
+  font-size: 1.4rem;
+}
+
+.space-tile strong {
+  color: var(--red-dark);
 }
