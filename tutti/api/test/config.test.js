@@ -1,6 +1,6 @@
 /**
  * Configuration de l'organisation (marque blanche) et démo publique : identité servie au navigateur,
- * accès aux profils sans code, envoi de photo désactivé.
+ * accès aux profils sans code, envoi de fichiers désactivé.
  */
 process.env.NODE_ENV = "test";
 process.env.DEMO_MODE = "true";
@@ -59,6 +59,22 @@ test("connexion à un profil sans code ; envoi de photo refusé", async () => {
   assert.equal(login.status, 200);
   const upload = await agent.put("/api/members/me/avatar").attach("avatar", Buffer.from("x"), "a.png");
   assert.equal(upload.status, 403);
+});
+
+test("aucun justificatif ni photo de costume envoyé dans la démo publique", async () => {
+  const tresorerie = request.agent(app);
+  await tresorerie.post("/api/demo/login").send({ persona: "elu_tresorerie" });
+  const { rows: entries } = await pool.query("SELECT id FROM treasury_entries ORDER BY id LIMIT 1");
+  const doc = await tresorerie
+    .post(`/api/tresorerie/ecritures/${entries[0].id}/justificatifs`)
+    .attach("fichier", Buffer.from("%PDF-1.4"), { filename: "a.pdf", contentType: "application/pdf" });
+  assert.equal(doc.status, 403);
+
+  const costume = request.agent(app);
+  await costume.post("/api/demo/login").send({ persona: "elu_costume" });
+  const { rows: collections } = await pool.query("SELECT id FROM costume_collections ORDER BY id LIMIT 1");
+  const photo = await costume.put(`/api/costumes/${collections[0].id}/photo`).attach("photo", Buffer.from("x"), "a.png");
+  assert.equal(photo.status, 403);
 });
 
 test("signalement « lumières » refusé sur un pupitre sans lumières", async () => {

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { adminApi } from "../../lib/api";
 import { useSession } from "../../lib/session";
 import { Avatar } from "../../components/Identity";
-import { AdminNav } from "./AdminNav";
+import { AdminBack } from "./AdminBack";
 
 const People = ({ people, level }) =>
   people.length ? (
@@ -53,8 +53,8 @@ export const RolesPage = () => {
 
   return (
     <section className="admin">
-      <h1>Gestion</h1>
-      <AdminNav />
+      <AdminBack />
+      <h1>Rôles et commissions</h1>
       {status && (
         <p className={`notice ${status.type}`} role="status">
           {status.text}
@@ -63,6 +63,9 @@ export const RolesPage = () => {
       <p className="muted small">Pour attribuer un rôle ou une commission, ouvrez la fiche du membre dans « Membres ».</p>
 
       <h2 className="spaced-title">Commissions {org.season}</h2>
+      <p className="muted small">
+        Les commissions forment le bureau : élus et suppléants ont les droits du bureau, plus ceux de leur domaine.
+      </p>
       <div className="org-grid">
         {org.commissions.map((c) => (
           <div key={c.key} className="card org-card" style={{ "--badge-color": c.badge.color }}>

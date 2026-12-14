@@ -1,8 +1,10 @@
 # Tutti — espace membres pour ensembles musicaux
 
 Application (PWA) pour les associations musicales : trombinoscope et profils, rôles et commissions
-par saison, cotisations, parc d'instruments (attributions, signalements, réparations), prêt de
-matériel lumière, notifications et invitations.
+par saison, cotisations, agenda (répétitions, prestations, réponses de présence, covoiturage, météo),
+parc d'instruments (attributions, signalements, réparations), prêt de matériel lumière, costumes,
+trésorerie (écritures, justificatifs, défraiements), Tour (clients, devis, factures), tableau de bord
+de gestion, journal des modifications et d'activité, notifications (e-mail et push) et invitations.
 
 Copie indépendante de l'appli membres développée pour une batucada, rendue **configurable** :
 rien de propre à un ensemble n'est écrit dans le code.
@@ -31,7 +33,7 @@ Le navigateur reçoit l'identité par `GET /api/config` (sans secret) ; le logo 
 
 `DEMO_MODE=true` et `DEMO_PUBLIC=true` :
 - profils de démonstration accessibles **sans code** ;
-- envoi de photo désactivé (contenu non modéré) ;
+- envoi de fichiers désactivé : photos, justificatifs (contenu non modéré) ;
 - aucun e-mail envoyé ;
 - données remises à zéro chaque nuit (`DEMO_RESET_HOUR`, heure locale `TZ`) ;
 - secrets de session éphémères si aucun n'est fourni.

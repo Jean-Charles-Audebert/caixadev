@@ -3,6 +3,9 @@ const { pool } = require("./db/pool");
 const { migrate } = require("./db/migrate");
 const { createApp } = require("./app");
 const { startEmailScheduler } = require("./notifications/service");
+const { startReminderScheduler } = require("./events/notifications");
+const { startCleanupScheduler } = require("./events/cleanup");
+const { startActivityCleanup } = require("./activity/retention");
 
 // Démo publique : données remises à zéro chaque nuit (heure locale du conteneur, TZ)
 const startNightlyReset = () => {
@@ -28,16 +31,17 @@ const start = async () => {
     validateConfig();
     await migrate();
 
-    // En démo, une base vide est remplie automatiquement
+    // En démo, les données sont réinitialisées à chaque démarrage (donc à chaque déploiement),
+    // pour que le jeu de démo suive toujours le code
     if (config.demo.enabled) {
-      const { rows } = await pool.query("SELECT COUNT(*)::int AS n FROM users");
-      if (rows[0].n === 0) {
-        const { seedDemo } = require("./demo/seed");
-        await seedDemo();
-      }
+      const { seedDemo } = require("./demo/seed");
+      await seedDemo();
     }
 
     startEmailScheduler();
+    startReminderScheduler();
+    startCleanupScheduler();
+    startActivityCleanup();
     if (config.demo.public) startNightlyReset();
 
     createApp().listen(config.port, () => {

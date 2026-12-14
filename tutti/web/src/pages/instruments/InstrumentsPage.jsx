@@ -4,6 +4,7 @@ import { instrumentsApi } from "../../lib/api";
 import { useOrganisation, useSession } from "../../lib/session";
 import { Avatar } from "../../components/Identity";
 import { InstrumentForm } from "./InstrumentForm";
+import { AdminBack } from "../admin/AdminBack";
 
 const normalize = (s) =>
   String(s || "")
@@ -89,6 +90,7 @@ export const InstrumentsPage = () => {
 
   return (
     <section className="instruments">
+      <AdminBack />
       <div className="page-head">
         <h1>Instruments</h1>
         <div className="head-actions">
